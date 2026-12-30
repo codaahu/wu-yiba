@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#14b6e3">
+  <title>吴一把 · 巅峰对吴</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+  <defs>
+    <symbol id="trophy" viewBox="0 0 32 32"><path d="M9 6H3Q3 17 12 17M23 6H29Q29 17 20 17M16 19V25M10 27H22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M7 3H25Q25 20 16 21Q7 20 7 3" fill="currentColor"/><path d="M16 6L17.6 9L21 9.5L18.5 12L19 15.5L16 14L13 15.5L13.5 12L11 9.5L14.4 9Z" fill="#bd630f"/></symbol>
+    <symbol id="sound" viewBox="0 0 32 32"><path d="M3 11H9L17 4V28L9 21H3Z" fill="currentColor"/><path d="M21 11Q25 16 21 21M25 6Q33 16 25 26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="mute" viewBox="0 0 32 32"><path d="M3 11H9L17 4V28L9 21H3Z" fill="currentColor"/><path d="M21 12L29 20M21 20L29 12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="paw" viewBox="0 0 40 36"><g fill="currentColor"><ellipse cx="6" cy="14" rx="4" ry="6" transform="rotate(-22 6 14)"/><ellipse cx="15" cy="7" rx="4.4" ry="6.2"/><ellipse cx="25" cy="7" rx="4.4" ry="6.2"/><ellipse cx="34" cy="14" rx="4" ry="6" transform="rotate(22 34 14)"/><path d="M20 15C14 15 5 24 7 30C9 37 16 32 20 32C24 32 31 37 33 30C35 24 26 15 20 15"/></g></symbol>
+  </defs>
+</svg>
+<main id="game" data-scene="home">
+  <div id="yard"></div>
+  <canvas id="stage" aria-label="橘猫和狸花猫在小区围墙上对峙"></canvas>
+  <header>
+    <div class="record"><svg><use href="#trophy"/></svg>最高连胜 <b id="best">0</b></div>
+    <button id="speaker" class="round" aria-label="关闭声音"><svg><use href="#sound"/></svg></button>
+    <button id="help" class="round" aria-label="玩法说明">?</button>
+    <button id="pause" class="round" aria-label="暂停"><svg viewBox="0 0 32 32"><path d="M11 7V25M21 7V25" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></button>
+  </header>
+  <section id="home">
+    <div class="branding">
+      <img src="assets/images/title.png" alt="吴一把" draggable="false">
+      <h1>巅峰对吴</h1>
+    </div>
+    <svg id="versus" viewBox="0 0 160 152" aria-label="对战">
+      <path fill="#ffde38" stroke="#fff8d7" stroke-width="5" d="M108 4L50 80L77 75L49 149L116 60L87 67Z"/>
+      <g stroke-linejoin="round" transform="rotate(-9 80 75)">
+        <path id="letters" d="M14 46L40 46L45 84L68 46H91L55 103L30 106ZM142 48L137 64Q111 55 105 63Q103 66 119 71Q142 78 127 96Q112 112 72 101L79 85Q106 95 110 88Q113 85 96 80Q75 72 91 54Q107 39 142 48Z" fill="#172032" stroke="#fff9dd" stroke-width="14"/>
+        <use href="#letters" fill="#172032" stroke="#172032" stroke-width="8" style="filter:brightness(.15)"/>
+        <path fill="#ffce25" stroke="#14162b" stroke-width="5" d="M14 46L40 46L45 84L68 46H91L55 103L30 106ZM142 48L137 64Q111 55 105 63Q103 66 119 71Q142 78 127 96Q112 112 72 101L79 85Q106 95 110 88Q113 85 96 80Q75 72 91 54Q107 39 142 48Z"/>
+      </g>
+    </svg>
+    <div class="dock">
+      <div class="difficulty" role="group" aria-label="选择难度">
+        <button data-level="0">简单</button><button data-level="1" aria-pressed="true">普通</button><button data-level="2">困难</button>
+      </div>
+      <button class="primary" id="start"><svg><use href="#paw"/></svg>开始对战</button>
+    </div>
+  </section>
+  <section id="battle">
+    <div class="hud">
+      <div class="player"><strong>小区橘座</strong><b id="hp0"></b><div class="bar"><i id="life0"></i></div><div class="rage"><i id="rage0"></i></div><small id="state0"></small></div>
+      <div id="timer"></div>
+      <div class="player rival"><strong>暴躁狸花</strong><b id="hp1"></b><div class="bar"><i id="life1"></i></div><div class="rage"><i id="rage1"></i></div><small id="state1"></small></div>
+    </div>
+    <div id="notice"></div>
+    <div id="fightControls" class="dock">
+      <div id="hint"></div>
+      <div id="power"><i></i></div>
+      <button class="primary" id="attack" aria-label="按住蓄力松开攻击">吴一把！</button>
+    </div>
+  </section>
+  <dialog id="panel" aria-labelledby="heading">
+    <h2 id="heading"></h2>
+    <div id="detail"></div>
+    <button id="confirm" class="primary"></button>
+    <button id="back">返回首页</button>
+  </dialog>
+</main>
+<script src="js/audio.js"></script>
+<script src="js/cat.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
