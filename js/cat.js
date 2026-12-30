@@ -76,8 +76,10 @@ function paintCat(cat, side, time, menu) {
     ctx.save()
     ctx.lineJoin = 'round'
     ctx.lineCap = 'round'
-    oval(214, 285, 169, 13, '#56212055')
-    oval(217, 283, 143, 8, '#4a23277c')
+    if (!cat.airborne) {
+        oval(214, 285, 169, 13, '#56212055')
+        oval(217, 283, 143, 8, '#4a23277c')
+    }
     ctx.translate(20 * yell - 24 * hit - (cat.hp <= 0 ? 42 : 0), 0)
 
     // 卷尾和环形尾纹
@@ -102,12 +104,24 @@ function paintCat(cat, side, time, menu) {
     shape('M108 110Q108 142 133 152Q127 122 132 103ZM145 103Q141 130 162 136L167 102ZM67 157Q87 158 104 173Q76 171 61 179Z',dark,0)
     shape('M126 242Q174 226 189 185L200 211L211 184L248 199L272 266Q247 271 225 237L187 254Z',shade,0)
     shape('M211 181Q225 226 252 245L253 231L268 250Q290 238 294 202Z',white,0)
+    const stride = cat.walking ? Math.sin(cat.stride) : 0
+    ctx.save()
+    ctx.translate(-stride * 12,Math.min(0,stride * 14))
     shape('M173 254Q199 258 192 276Q188 289 133 285L87 283Q58 280 60 250C59 200 105 178 145 194Q177 207 166 232',base,5)
     shape('M64 257 Q74 279 142 263L168 281L92 280Q66 280 64 257',shade,0)
     shape('M67 223Q89 215 109 231L75 206ZM83 201Q106 210 130 213L103 193Z',dark,0)
     shape('M134 281Q137 266 147 261L141 257L156 255Q190 251 194 270Q196 285 172 285Z',white,4)
+    shape('M173 283Q172 272 179 270M158 283Q156 276 161 272M166 232L159 251L174 254',null,3)
+    ctx.restore()
+    ctx.save()
+    ctx.translate(stride * 12,Math.min(0,-stride * 14))
     shape('M244 267L256 252L260 256Q273 245 295 251Q322 251 320 274Q316 289 271 286Q248 286 244 267Z',white,4)
-    shape('M173 283Q172 272 179 270M158 283Q156 276 161 272M301 284Q300 274 305 271M285 285Q284 276 289 272M340 279Q339 270 344 268M224 241L217 222M166 232L159 251L174 254',null,3)
+    shape('M301 284Q300 274 305 271M285 285Q284 276 289 272',null,3)
+    if (cat.block > 0) {
+        shape('M282 280L290 298L293 281M301 279L309 298L312 278',white,3)
+    }
+    ctx.restore()
+    shape('M340 279Q339 270 344 268M224 241L217 222',null,3)
     ctx.restore()
 
     // 飘带、项圈与铃铛

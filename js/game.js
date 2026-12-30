@@ -5,6 +5,8 @@ const power = document.getElementById('power')
 const notice = document.getElementById('notice')
 const speaker = document.getElementById('speaker')
 const levels = document.querySelectorAll('[data-level]')
+const setup = document.getElementById('setup')
+let choosingArena = false
 let level = 1
 let mode = 'home'
 let cats = [newCat(), newCat()]
@@ -432,7 +434,11 @@ function syncTime() {
     }
     while (dt > 0 && !panel.open) {
         const step = Math.min(dt,1 / 90)
-        advance(step)
+        if (mode === 'territory') {
+            territory.step(step)
+        } else {
+            advance(step)
+        }
         dt -= step
     }
 }
@@ -445,10 +451,14 @@ function syncTime() {
 function frame() {
     if (!panel.open) {
         syncTime()
-        if (mode !== 'home') {
-            updateHud()
+        if (mode === 'territory') {
+            territory.draw()
+        } else {
+            if (mode !== 'home') {
+                updateHud()
+            }
+            renderStage(elapsed,cats,mode === 'home')
         }
-        renderStage(elapsed,cats,mode === 'home')
     }
     requestAnimationFrame(frame)
 }
@@ -500,6 +510,10 @@ function up(id,cancel) {
  * @date 2026/12/30 10:15
  */
 function pauseMatch() {
+    if (mode === 'territory') {
+        territory.pause()
+        return
+    }
     if (panel.open || mode === 'home' || mode === 'result') {
         return
     }
@@ -520,6 +534,10 @@ function pauseMatch() {
  * @date 2026/12/30 10:15
  */
 function confirmPanel() {
+    if (mode === 'territory') {
+        territory.resume()
+        return
+    }
     if (mode === 'result') {
         startMatch()
         return
@@ -533,7 +551,11 @@ function confirmPanel() {
 
 for (const button of levels) {
     button.onclick = () => {
-        level = Number(button.dataset.level)
+        if (choosingArena) {
+            territory.level = Number(button.dataset.level)
+        } else {
+            level = Number(button.dataset.level)
+        }
         for (const choice of levels) {
             choice.setAttribute('aria-pressed',String(choice === button))
         }
@@ -547,10 +569,40 @@ speaker.onclick = () => {
     speaker.querySelector('use').setAttribute('href',muted ? '#mute' : '#sound')
     speaker.setAttribute('aria-label',muted ? '打开声音' : '关闭声音')
 }
-document.getElementById('start').onclick = startMatch
+
+/**
+ * 两种模式共用难度选择，分别显示规则和最高连胜
+ * @author 何齐龙
+ * @date 2026/12/30 11:49
+ * @param arena 是否准备进入横屏抢地盘
+ */
+function chooseMode(arena) {
+    choosingArena = arena
+    document.getElementById('setupName').textContent = arena ? '吴力全开 · 抢地盘' : '巅峰对吴 · 经典'
+    document.getElementById('rules').innerHTML = (arena ?
+        '<p>横屏操控左边的橘猫，把狸花震下围墙！上方显示离墙边的距离。</p><p><b>长按蓄力，金色区松手</b>　超过金色区后坐力更大，满 2 秒会把自己震退。</p><p><b>下滑抓地</b>　也可按爪印或 ↓。对吴连点 3 秒，挂墙时 2 秒点 10 次自救。45 秒后墙体坍塌。</p>' :
+        '<p>操控左边的橘猫，让对手气势归零，或在 45 秒结束时领先。</p><p><b>长按蓄力，金色区松手</b>　对手头顶出现抢吴提示时，轻点打断。怒气满后点击释放必杀。</p>') +
+        '<div style="text-align:center">本模式最高连胜　<b>' + (arena ? territory.best : best) + '</b></div>'
+    for (const choice of levels) {
+        choice.setAttribute('aria-pressed',String(Number(choice.dataset.level) === (arena ? territory.level : level)))
+    }
+    setup.showModal()
+}
+
+document.getElementById('classic').onclick = () => chooseMode(false)
+document.getElementById('openArena').onclick = () => chooseMode(true)
+document.getElementById('cancelSetup').onclick = () => setup.close()
+document.getElementById('start').onclick = () => {
+    setup.close()
+    if (choosingArena) {
+        territory.start()
+    } else {
+        startMatch()
+    }
+}
 document.getElementById('pause').onclick = pauseMatch
 document.getElementById('help').onclick = () => {
-    document.getElementById('heading').textContent = '怎么吴？'
+    document.getElementById('heading').textContent = '巅峰对吴 · 玩法'
     document.getElementById('detail').innerHTML =
         '<p>你是左边的橘猫。45 秒内先让对手气势归零，或在时间结束时气势领先。</p>' +
         '<p><b>按住按钮或空格</b>　松手出招。金色区（1.5～1.8 秒）打出 24 点伤害。超过 2.2 秒自损 5 点。</p>' +
@@ -564,6 +616,10 @@ document.getElementById('help').onclick = () => {
 }
 document.getElementById('confirm').onclick = confirmPanel
 document.getElementById('back').onclick = () => {
+    if (mode === 'territory') {
+        territory.exit()
+        return
+    }
     if (mode !== 'result') {
         streak = 0
     }
@@ -577,6 +633,10 @@ document.getElementById('back').onclick = () => {
 }
 panel.oncancel = event => {
     event.preventDefault()
+    if (mode === 'territory' && (territory.phase === 'result' || territory.portrait.matches)) {
+        territory.exit()
+        return
+    }
     if (mode === 'result') {
         document.getElementById('back').click()
     } else {
@@ -597,6 +657,13 @@ document.onkeydown = event => {
     if (panel.open || mode === 'home') {
         return
     }
+    if (mode === 'territory' && (event.code === 'Space' || event.code === 'ArrowDown')) {
+        event.preventDefault()
+        if (!event.repeat) {
+            territory.press('key',0,event.code === 'ArrowDown')
+        }
+        return
+    }
     if (event.code === 'Space') {
         event.preventDefault()
         if (!event.repeat) {
@@ -608,6 +675,12 @@ document.onkeydown = event => {
     }
 }
 document.onkeyup = event => {
+    if (mode === 'territory') {
+        if (event.code === 'Space') {
+            territory.lift('key',false)
+        }
+        return
+    }
     if (event.code === 'Space') {
         up('key',false)
     }

@@ -1,0 +1,38 @@
+[data-scene=territory] #yard{background-image:url(../assets/images/arena.png);background-size:cover}
+[data-scene=territory] header{right:max(2vw,env(safe-area-inset-right));top:3.5%}
+[data-scene=territory] .round{height:clamp(32px,7dvh,64px);font-size:clamp(16px,3.8dvh,32px)}
+#territory{position:absolute;inset:0;pointer-events:none;--unit:min(1dvh,.65vw)}
+.distance{display:flex;align-items:center;justify-content:center;position:absolute;top:3%;width:100%;font-size:clamp(14px,3.45*var(--unit),42px);text-align:center;gap:.45em}
+.distance div,.distance strong,#brace{border:var(--line) solid var(--ink);box-shadow:0 .13em var(--ink);background:var(--cream)}
+.distance div{display:flex;align-items:center;border-radius:1em .35em .35em 1em;gap:.55em;padding:.2em .5em .2em .25em}
+.distance div:last-child{flex-direction:row-reverse;border-radius:.35em 1em 1em .35em;padding:.2em .25em .2em .5em}
+.distance small{background:#ffb923;border-radius:1em;padding:.24em .65em;font-size:.7em}
+.distance div:last-child small{background:#4fdcff}
+.distance b{font-size:.9em;font-variant-numeric:tabular-nums}
+.distance .danger{color:#d92a12}
+.distance strong{border-radius:50%;font:bold 1.18em/2.05 Arial,sans-serif;min-width:2.05em;text-align:center;background:#212034;color:#ffdf4c;box-shadow:0 .09em #fff7ce}
+#headline{position:absolute;top:17.5%;width:100%;text-align:center;color:#ffdc36;paint-order:stroke fill;-webkit-text-stroke:.18em var(--ink);text-shadow:0 .12em var(--ink);font-size:clamp(20px,5.2*var(--unit),65px);font-style:italic;transform:rotate(-3deg)}
+#arenaControls{position:absolute;bottom:max(env(safe-area-inset-bottom),4%);left:13%;right:13%;display:flex;align-items:center;justify-content:space-between;gap:2.2vw;font-size:clamp(15px,4*var(--unit),48px)}
+#arenaControls button{pointer-events:auto;touch-action:none;-webkit-touch-callout:none}
+#brace{height:2.5em;width:5.8em;display:flex;align-items:center;justify-content:center;gap:.3em;border-radius:1.3em;background:linear-gradient(#96f6ff,#27bdff);box-shadow:inset 0 0 0 .08em #cffaff,0 .2em #137797,0 .3em var(--ink)}
+#brace svg{width:1.2em;transform:rotate(-14deg)}
+#brace span{font-size:.86em}
+#yell{width:6.4em;height:2.5em;font-size:1em}
+#arenaControls .rest{background:#e5d5ac;box-shadow:0 .18em var(--ink);text-shadow:none}
+#arenaControls .boost{filter:drop-shadow(0 0 .5em #ffea19)}
+.meterWrap{text-align:center;flex:1;max-width:33vw;display:grid;gap:.35em}
+#cue{font-size:max(12px,.7em);color:#fff8de;paint-order:stroke fill;-webkit-text-stroke:.22em var(--ink);text-shadow:0 2px 1px var(--ink)}
+#meter{height:clamp(11px,.63em,30px);position:relative;border-radius:1em;border:var(--line) solid var(--ink);box-shadow:0 2px #fff5cc;background:linear-gradient(to right,#fff4d2 12.5%,#74dffe 12.5% 35%,#39cba3 35% 65%,#ffdd12 65% 80%,#ff5743 80%)}
+#meter i{position:absolute;top:-55%;height:210%;width:.4em;min-width:6px;border:2px solid var(--ink);border-radius:.15em;background:white;transform:translateX(-50%)}
+#meter.race{background:linear-gradient(to right,#ffc724 var(--value),#3bcaf6 var(--value))}
+#arenaControls.rush #brace{visibility:hidden}
+#panel #confirm[hidden]{display:none}
+@media(max-aspect-ratio:4/3){
+  .distance{font-size:2.1vw}
+  #arenaControls{left:7%;right:7%}
+  .meterWrap{max-width:38vw}
+}
+@media(orientation:portrait){
+  [data-scene=territory] #territory{display:none}
+  [data-scene=territory] #stage{visibility:hidden}
+}
