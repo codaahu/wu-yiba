@@ -580,7 +580,7 @@ function chooseMode(arena) {
     choosingArena = arena
     document.getElementById('setupName').textContent = arena ? '吴力全开 · 抢地盘' : '巅峰对吴 · 经典'
     document.getElementById('rules').innerHTML = (arena ?
-        '<p>横屏操控左边的橘猫，把狸花震下围墙！上方显示离墙边的距离。</p><p><b>长按蓄力，金色区松手</b>　超过金色区后坐力更大，满 2 秒会把自己震退。</p><p><b>下滑抓地</b>　也可按爪印或 ↓。对吴连点 3 秒，挂墙时 2 秒点 10 次自救。45 秒后墙体坍塌。</p>' :
+        '<p>手机顶部朝左横着拿，竖屏锁定也能玩。操控左边的橘猫，把狸花震下围墙！</p><p><b>长按蓄力，金色区松手</b>　超过金色区后坐力更大，满 2 秒会把自己震退。</p><p><b>下滑抓地</b>　也可按爪印或 ↓。对吴连点 3 秒，挂墙时 2 秒点 10 次自救。45 秒后墙体坍塌。</p>' :
         '<p>操控左边的橘猫，让对手气势归零，或在 45 秒结束时领先。</p><p><b>长按蓄力，金色区松手</b>　对手头顶出现抢吴提示时，轻点打断。怒气满后点击释放必杀。</p>') +
         '<div style="text-align:center">本模式最高连胜　<b>' + (arena ? territory.best : best) + '</b></div>'
     for (const choice of levels) {
@@ -633,7 +633,7 @@ document.getElementById('back').onclick = () => {
 }
 panel.oncancel = event => {
     event.preventDefault()
-    if (mode === 'territory' && (territory.phase === 'result' || territory.portrait.matches)) {
+    if (mode === 'territory' && territory.phase === 'result') {
         territory.exit()
         return
     }

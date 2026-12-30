@@ -27,7 +27,6 @@ const territory = {
         this.played = 0
         this.cut = 0
         this.input = null
-        this.waitRotation = false
         this.waves = []
         this.effects = []
         this.banner = '把狸花震下去！'
@@ -43,10 +42,6 @@ const territory = {
         this.react = 0
         this.quick = 0
         lastFrame = performance.now()
-        if (this.portrait.matches) {
-            this.waitRotation = true
-            this.pause()
-        }
         this.draw()
     },
 
@@ -63,12 +58,8 @@ const territory = {
         this.cats[0].held = -1
         quiet(0)
         quiet(1)
-        const rotate = this.portrait.matches
-        document.getElementById('heading').textContent = rotate ? '请横过手机' : '中场休息'
-        document.getElementById('detail').textContent = rotate ?
-            '吴力全开需要横屏。请关闭竖屏锁定，旋转手机，计时已暂停。' :
-            '按住蓄力，松手发射。向下滑动、点抓地或按 ↓ 防御。'
-        document.getElementById('confirm').hidden = rotate
+        document.getElementById('heading').textContent = '中场休息'
+        document.getElementById('detail').textContent = '按住蓄力，松手发射。向下滑动、点抓地或按 ↓ 防御。'
         document.getElementById('confirm').textContent = '继续对战'
         document.getElementById('back').hidden = false
         if (!panel.open) {
@@ -105,7 +96,6 @@ const territory = {
         quiet(0)
         quiet(1)
         panel.close()
-        document.getElementById('confirm').hidden = false
         mode = 'home'
         game.dataset.scene = 'home'
         lastFrame = performance.now()
@@ -594,7 +584,6 @@ const territory = {
             '累计击退 ' + stats.distance.toFixed(2) + ' 米　后坐滑行 ' + stats.recoil.toFixed(2) + ' 米<br>' +
             '自救 ' + stats.saves + ' 次　连胜 ' + this.streak + ' 场　最高 ' + this.best + ' 场</p>'
         document.getElementById('confirm').textContent = '再吴一把'
-        document.getElementById('confirm').hidden = false
         document.getElementById('back').hidden = false
         panel.showModal()
     },
@@ -874,29 +863,23 @@ try {
     console.error('读取抢地盘连胜失败',error)
 }
 
-// 旋转后首次进入自动开局，进行中的比赛须玩家主动继续
+// 方向切换时取消未松开的手势，避免把坐标轴变化误判为下滑
 territory.portrait.onchange = () => {
-    if (mode !== 'territory' || territory.phase === 'result') {
-        return
-    }
-    if (!territory.portrait.matches && territory.waitRotation && !document.hidden) {
-        territory.waitRotation = false
-        document.getElementById('confirm').hidden = false
-        territory.resume()
-    } else {
-        territory.waitRotation = false
-        territory.pause()
+    if (mode === 'territory' && territory.input !== null) {
+        territory.lift(territory.input,true)
     }
 }
 territory.button.onpointerdown = event => {
     if (event.button === 0) {
         event.preventDefault()
         territory.button.setPointerCapture(event.pointerId)
-        territory.press(event.pointerId,event.clientY,false)
+        // 竖屏时画面顺时针旋转，游戏的下方对应屏幕左侧
+        territory.press(event.pointerId,territory.portrait.matches ? -event.clientX : event.clientY,false)
     }
 }
 territory.button.onpointermove = event => {
-    if (territory.input === event.pointerId && event.clientY - territory.y > Math.min(32,innerHeight * .058)) {
+    const y = territory.portrait.matches ? -event.clientX : event.clientY
+    if (territory.input === event.pointerId && y - territory.y > Math.min(32,canvas.clientHeight * .058)) {
         syncTime()
         if (territory.cats[0].held >= 0) {
             territory.defend(0)

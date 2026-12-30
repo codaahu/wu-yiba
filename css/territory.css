@@ -26,13 +26,37 @@
 #meter i{position:absolute;top:-55%;height:210%;width:.4em;min-width:6px;border:2px solid var(--ink);border-radius:.15em;background:white;transform:translateX(-50%)}
 #meter.race{background:linear-gradient(to right,#ffc724 var(--value),#3bcaf6 var(--value))}
 #arenaControls.rush #brace{visibility:hidden}
-#panel #confirm[hidden]{display:none}
-@media(max-aspect-ratio:4/3){
+@media(orientation:landscape) and (max-aspect-ratio:4/3){
   .distance{font-size:2.1vw}
   #arenaControls{left:7%;right:7%}
   .meterWrap{max-width:38vw}
 }
 @media(orientation:portrait){
-  [data-scene=territory] #territory{display:none}
-  [data-scene=territory] #stage{visibility:hidden}
+  /* 浏览器保持竖屏时交换画布宽高，按手机顶部朝左布局 */
+  #game[data-scene=territory]{
+    width:100vh;width:100dvh;height:100vw;
+    transform-origin:top left;transform:rotate(90deg) translateY(-100%);
+  }
+  [data-scene=territory] header{right:max(2dvh,env(safe-area-inset-bottom))}
+  [data-scene=territory] .round{height:clamp(32px,7vw,64px);font-size:clamp(16px,3.8vw,32px)}
+  #territory{--unit:min(1vw,.65dvh)}
+  #arenaControls{bottom:max(4%,env(safe-area-inset-left));gap:2.2dvh}
+  .meterWrap{max-width:33dvh}
+
+  /* 模态框位于浏览器顶层，不继承游戏容器的旋转 */
+  [data-scene=territory] #panel{
+    position:fixed;inset:50% auto auto 50%;margin:0;max-width:none;
+    width:min(88dvh,660px);max-height:94vw;transform:translate(-50%,-50%) rotate(90deg);
+  }
+}
+@media(orientation:portrait) and (min-aspect-ratio:3/4){
+  .distance{font-size:2.1dvh}
+  #arenaControls{left:7%;right:7%}
+  .meterWrap{max-width:38dvh}
+}
+@media(orientation:portrait) and (max-width:520px){
+  [data-scene=territory] #panel{padding:12px 20px}
+  [data-scene=territory] #panel h2{font-size:21px;margin-bottom:.25em}
+  [data-scene=territory] #panel #detail{font-size:14px;line-height:1.4}
+  [data-scene=territory] #panel .primary{display:inline-flex;margin:.25em .65em .4em 0;font-size:18px}
 }
